@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { form, label } from '../store'
+import { form, label, isUrl, isEmptyVal, displayVal, isLongVal } from '../store'
 import { STATUSES } from '../data'
 import AppIcon from './AppIcon.vue'
+import { isCorrect } from '../services/googleForms'
 
 // ---- respondents filter (search + status) ----
 const search = ref('')
@@ -45,18 +46,10 @@ const avgCorrect = computed(() => total.value ? (correctSum.value / total.value)
 const perQuestion = computed(() => {
   const key = form.value.answerKey || {}
   return Object.entries(key).map(([qid, meta]) => {
-    const c = rs.value.filter(r => {
-      const v = r.answers[qid]
-      return v !== undefined && v !== '' && isCorrectValue(meta.correct, v)
-    }).length
+    const c = rs.value.filter(r => isCorrect({ grading: { correctAnswers: { answers: meta.correct.map(v => ({ value: v })) } } }, r.answers[qid]) === true).length
     return { qid, title: meta.title, correct: c }
   })
 })
-function isCorrectValue(correct, val) {
-  const n = String(val ?? '').trim().toLowerCase()
-  if (n === '') return false
-  return correct.some(c => String(c).trim().toLowerCase() === n)
-}
 
 const statusBars = computed(() => STATUSES.map(s => [s, rs.value.filter(r => r.status === s).length]))
 const groupKey = computed(() => {
