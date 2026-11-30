@@ -25,6 +25,7 @@
 .files{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .file{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ac);background:var(--acs);border:1px solid var(--bd);border-radius:8px;padding:4px 9px;text-decoration:none}
 .file:hover{opacity:.85}
+.file-error{margin:10px 0 0;background:var(--c1);color:var(--t1);border-radius:8px;padding:8px 11px;font-size:13px}
 .mark{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px}
 .mark.ok{background:var(--c2);color:var(--t2)}
 .mark.bad{background:var(--c3);color:var(--t3)}

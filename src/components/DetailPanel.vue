@@ -1,10 +1,49 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, nextTick } from 'vue'
+import { computed, onMounted, onUnmounted, ref, nextTick, watch } from 'vue'
 import { form, state, toast, statusClass, isEmptyVal, displayVal, isUrl } from '../store'
 import { STATUSES } from '../data'
+import { getToken } from '../services/authService'
+import { listFolderFiles } from '../services/drive'
 import AppIcon from './AppIcon.vue'
 
 const r = computed(() => form.value.responses.find(x => x.id === state.openId))
+
+// ---- uploaded files (listed from each question's Drive folder) ----
+const resolvedFiles = ref({})
+const loadingFiles = ref(false)
+const fileError = ref('')
+async function loadFiles() {
+  resolvedFiles.value = {}
+  fileError.value = ''
+  const folders = form.value.fileFolders || {}
+  const qids = Object.keys(folders)
+  if (!qids.length) return
+  const token = getToken()
+  if (!token) { fileError.value = 'Session expired — sign in with Google again to view files.'; return }
+  loadingFiles.value = true
+  try {
+    const out = {}
+    for (const qid of qids) {
+      const files = await listFolderFiles(token, folders[qid])
+      out[qid] = files
+    }
+    resolvedFiles.value = out
+  } catch (e) {
+    console.error('Failed to load files:', e)
+    const m = e?.message || 'unknown error'
+    if (/401|expired|invalid_token/i.test(m)) {
+      fileError.value = 'Session expired — sign in with Google again to view files.'
+    } else if (/has not been used in project|is disabled|not enabled/i.test(m)) {
+      const pid = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'your-project'
+      fileError.value = `Enable the Drive API: console.developers.google.com/apis/api/drive.googleapis.com/overview?project=${pid}`
+    } else {
+      fileError.value = 'Could not load files: ' + m
+    }
+  } finally {
+    loadingFiles.value = false
+  }
+}
+watch(() => state.openId, () => { if (state.openId) loadFiles() }, { immediate: true })
 
 // ---- score ----
 const scoreField = computed(() => form.value.fields.find(f => f[0] === 'score'))
@@ -108,15 +147,18 @@ function onKeydown(e) {
               </span>
             </div>
             <a v-if="isUrl(r.answers[k])" class="qa-val link" :href="r.answers[k]" target="_blank" rel="noopener">{{ r.answers[k] }}</a>
-            <span v-else class="qa-val" :class="{ empty: isEmptyVal(r.answers[k]) }">{{ displayVal(r.answers[k]) }}</span>
-            <div v-if="r.files && r.files[k]" class="files">
-              <a v-for="(url, i) in r.files[k]" :key="i" class="file" :href="url" target="_blank" rel="noopener">
-                <AppIcon name="file" :size="14" /> File {{ i + 1 }}
+            <span v-else class="qa-val" :class="{ empty: isEmptyVal(r.answers[k]) && !fileQids.has(k) }">{{ displayVal(r.answers[k]) }}</span>
+            <div v-if="resolvedFiles[k] && resolvedFiles[k].length" class="files">
+              <a v-for="file in resolvedFiles[k]" :key="file.id" class="file" :href="file.webViewLink || `https://drive.google.com/file/d/${file.id}/view`" target="_blank" rel="noopener">
+                <AppIcon name="file" :size="14" /> {{ file.name || 'File' }}
               </a>
             </div>
-            <span v-else-if="fileQids.has(k)" class="qa-val empty">No file</span>
+            <div v-else-if="loadingFiles && fileQids.has(k)" class="files"><span class="qa-val empty">Loading files…</span></div>
+            <span v-else-if="fileQids.has(k)" class="qa-val empty">No accessible file</span>
           </div>
         </section>
+
+        <p v-if="fileError" class="file-error">{{ fileError }}</p>
 
         <section class="review">
           <label><AppIcon name="check" :size="14" /> Status</label>
