@@ -1,3 +1,5 @@
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+thead th{background:var(--acs);color:var(--tx);position:sticky;top:0}
 .cbox{width:34px;text-align:center}
 tr.sel{background:var(--acs)}
 .badge.score{background:var(--c2);color:var(--t2);font-size:11px;font-weight:700;margin-left:6px}
