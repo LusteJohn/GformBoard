@@ -62,6 +62,11 @@ const keyItems = computed(() => {
             <a v-if="isUrl(r.answers[k])" class="link" :href="r.answers[k]" target="_blank" rel="noopener" @click.stop>{{ r.answers[k] }}</a>
             <span v-else class="val" :class="{ empty: isEmptyVal(r.answers[k]) }">{{ displayVal(r.answers[k]) }}</span>
             <span v-if="k === 'score' && hasScore(r)" class="badge score">{{ r.answers[k] }}</span>
+            <span v-if="r.files && r.files[k]" class="files">
+              <a v-for="(url, i) in r.files[k]" :key="i" class="file" :href="url" target="_blank" rel="noopener" @click.stop title="Open file">
+                <AppIcon name="file" :size="12" /> {{ i + 1 }}
+              </a>
+            </span>
           </td>
           <td v-if="form.hasAnswerKey" class="key-cell">
             <span class="badge ok" title="Correct answers"><AppIcon name="check" :size="12" /> {{ correctCount(r) }}/{{ form.totalKeyed }}</span>

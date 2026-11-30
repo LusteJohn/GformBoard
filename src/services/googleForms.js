@@ -84,6 +84,20 @@ function answerValue(answer) {
   return parts.join(', ')
 }
 
+/** Extracts uploaded file links from a file-upload answer. */
+function fileValues(answer) {
+  const out = []
+  for (const f of answer?.fileUploads?.answers ?? []) {
+    if (f.fileId) out.push(`https://drive.google.com/file/d/${f.fileId}/view`)
+  }
+  return out
+}
+
+/** True when a question is a file-upload question. */
+function isFileQuestion(q) {
+  return Boolean(q?.question?.fileQuestion)
+}
+
 /**
  * Converts a saved Firestore form doc + live Google form/responses into the
  * shape the Vue components expect:
@@ -107,19 +121,34 @@ export function toAppForm(saved = {}, form, responses = []) {
     if (correct) key[q.id] = { title: q.title, correct }
   }
   const hasAnswerKey = Object.keys(key).length > 0
+  // File-upload question ids (so we can show a "no file" state per file question).
+  const fileQids = new Set(questionsOf(form).filter(isFileQuestion).map(q => q.id))
   if (import.meta.env.DEV) {
     console.debug('[FormBoard] answer key:', hasAnswerKey ? key : 'none (no grading.correctAnswers on any question)')
+    console.debug('[FormBoard] file questions:', [...fileQids])
   }
 
   const appResponses = responses.map(r => {
     const answers = {}
+    const files = {}
     let correctCount = 0
     for (const [qid, a] of Object.entries(r.answers ?? {})) {
       const val = answerValue(a)
       answers[qid] = val
+      const fl = fileValues(a)
+      if (fl.length) files[qid] = fl
       if (key[qid] && isCorrect({ grading: { correctAnswers: { answers: key[qid].correct.map(v => ({ value: v })) } } }, val)) correctCount++
     }
-    return { id: r.responseId, answers, status: 'To review', notes: '', correctCount }
+    // Fallback: some responses omit fileUploads but include the file name in textAnswers.
+    for (const qid of fileQids) {
+      if (files[qid]?.length) continue
+      const m = String(answers[qid] ?? '').match(/https?:\/\/\S+/)
+      if (m) files[qid] = [m[0]]
+    }
+    if (import.meta.env.DEV && [...fileQids].some(qid => files[qid]?.length)) {
+      console.debug('[FormBoard] files for response', r.responseId, files)
+    }
+    return { id: r.responseId, answers, files, status: 'To review', notes: '', correctCount }
   })
 
   return {
@@ -133,6 +162,7 @@ export function toAppForm(saved = {}, form, responses = []) {
     layout: { title, group, show },
     responses: appResponses,
     hasAnswerKey,
+    fileQuestionIds: [...fileQids],
     answerKey: key,
     totalKeyed: Object.keys(key).length,
   }

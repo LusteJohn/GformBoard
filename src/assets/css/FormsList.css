@@ -4,10 +4,35 @@
 .search input{width:100%;padding:9px 34px 9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf)}
 .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mu);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
 .count{color:var(--mu);font-size:13px;align-self:center;white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fc{display:flex;flex-direction:column;padding:0;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer}
+.fc:hover{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+
+.banner{position:relative;height:96px;display:flex;align-items:flex-start;justify-content:space-between;padding:12px 14px;overflow:hidden}
+.banner .ty{position:relative;z-index:1;background:rgba(255,255,255,.22);color:#fff}
+.banner-ico{position:absolute;right:-6px;bottom:-10px;color:rgba(255,255,255,.3);transform:rotate(-6deg)}
+.tone-blue .banner{background:#4f63ff}
+.tone-green .banner{background:#1b7a45}
+.tone-purple .banner{background:#7c4dff}
+.tone-orange .banner{background:#e07b00}
+.tone-red .banner{background:#d64550}
+.tone-teal .banner{background:#0f9d9d}
+/* Dark mode: soften the banners so they don't glare against the dark surface. */
+[data-theme="dark"] .tone-blue .banner{background:#3a49c4}
+[data-theme="dark"] .tone-green .banner{background:#166b3c}
+[data-theme="dark"] .tone-purple .banner{background:#5f3bd6}
+[data-theme="dark"] .tone-orange .banner{background:#b5670a}
+[data-theme="dark"] .tone-red .banner{background:#b23945}
+[data-theme="dark"] .tone-teal .banner{background:#0c7d7d}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .tone-blue .banner{background:#3a49c4}:root:not([data-theme]) .tone-green .banner{background:#166b3c}:root:not([data-theme]) .tone-purple .banner{background:#5f3bd6}:root:not([data-theme]) .tone-orange .banner{background:#b5670a}:root:not([data-theme]) .tone-red .banner{background:#b23945}:root:not([data-theme]) .tone-teal .banner{background:#0c7d7d}}
+
+.fc-body{display:flex;flex-direction:column;gap:8px;padding:14px}
 .fc-head{display:flex;align-items:center;gap:8px}
-.fc-head .ico{color:var(--ac)}
+.fc-head b{font-size:16px}
 .prog{height:6px;background:var(--acs);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .3s ease}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .empty{text-align:center;padding:48px 0}
 .empty-title{font-weight:700;font-size:16px;margin:0 0 4px}
 .empty .btn{margin-top:12px}
