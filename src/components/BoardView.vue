@@ -66,6 +66,11 @@ const correctCount = r => r.correctCount || 0
             {{ label(form, k) }}:
             <a v-if="isUrl(r.answers[k])" class="val link" :href="r.answers[k]" target="_blank" rel="noopener">{{ r.answers[k] }}</a>
             <span v-else class="val" :class="{ empty: isEmptyVal(r.answers[k]) }">{{ displayVal(r.answers[k]) }}</span>
+            <span v-if="r.files && r.files[k]" class="files">
+              <a v-for="(url, i) in r.files[k]" :key="i" class="file" :href="url" target="_blank" rel="noopener" @click.stop>
+                <AppIcon name="file" :size="12" /> {{ i + 1 }}
+              </a>
+            </span>
           </div>
           <span v-if="!byStatus" class="tag" :class="statusClass(r.status)">{{ r.status }}</span>
         </div>

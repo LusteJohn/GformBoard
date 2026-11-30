@@ -25,6 +25,21 @@ let searchTimer
 watch(q, v => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.search = v }, 200) })
 onUnmounted(() => clearTimeout(searchTimer))
 function clearSearch() { q.value = ''; state.search = ''; state.typeFilter = 'All' }
+
+// Google Classroom–style banner: a tone + a big faint background icon.
+const TONES = ['blue', 'green', 'purple', 'orange', 'red', 'teal']
+function tone(f) {
+  let h = 0
+  for (const c of String(f.id || f.name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return TONES[h % TONES.length]
+}
+function bannerIcon(f) {
+  const t = String(f.type || '').toLowerCase()
+  if (t.includes('quiz')) return 'check'
+  if (t.includes('exam')) return 'star'
+  if (t.includes('survey')) return 'chart'
+  return 'form'
+}
 </script>
 <template>
   <main class="wrap">
@@ -49,14 +64,21 @@ function clearSearch() { q.value = ''; state.search = ''; state.typeFilter = 'Al
       <span class="count">{{ list.length }} of {{ totalCount }} forms</span>
     </div>
     <div class="grid">
-      <button v-for="[id, f] in list" :key="id" class="fc" @click="openForm(id)">
-        <span class="tag ty">{{ f.type }}</span>
-        <span class="fc-head"><AppIcon name="form" :size="18" /> <b>{{ f.name }}</b></span>
-        <div class="prog" :title="`${reviewedPct(f)}% reviewed`"><i :style="{ width: reviewedPct(f) + '%' }"></i></div>
-        <span class="mu">{{ f.responses.length }} responses</span>
-        <span v-if="f.modified" class="mu small">{{ f.modified }}</span>
-        <span v-if="pending(f)" class="tag s0">{{ pending(f) }} to review</span>
-        <span v-else class="tag s1">All reviewed</span>
+      <button v-for="[id, f] in list" :key="id" class="fc" :class="`tone-${tone(f)}`" @click="openForm(id)">
+        <span class="banner">
+          <AppIcon :name="bannerIcon(f)" :size="64" class="banner-ico" />
+          <span class="tag ty">{{ f.type }}</span>
+        </span>
+        <span class="fc-body">
+          <span class="fc-head"><b>{{ f.name }}</b></span>
+          <div class="prog" :title="`${reviewedPct(f)}% reviewed`"><i :style="{ width: reviewedPct(f) + '%' }"></i></div>
+          <span class="meta">
+            <span class="mu">{{ f.responses.length }} responses</span>
+            <span v-if="pending(f)" class="tag s0">{{ pending(f) }} to review</span>
+            <span v-else class="tag s1">All reviewed</span>
+          </span>
+          <span v-if="f.modified" class="mu small">{{ f.modified }}</span>
+        </span>
       </button>
     </div>
     <div v-if="!list.length" class="empty">
