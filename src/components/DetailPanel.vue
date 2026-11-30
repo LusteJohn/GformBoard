@@ -77,6 +77,28 @@ function isCorrectKey(qid, val) {
 const keyedFields = computed(() => (form.value.answerKey ? Object.keys(form.value.answerKey) : []))
 const fileQids = computed(() => new Set(form.value.fileQuestionIds || []))
 
+// ---- in-platform file preview ----
+const preview = ref(null) // { name, url, kind }
+function kindOf(file) {
+  const t = String(file?.mimeType || '').toLowerCase()
+  const n = String(file?.name || '').toLowerCase()
+  if (t.includes('pdf') || n.endsWith('.pdf')) return 'pdf'
+  if (t.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return 'image'
+  return 'office'
+}
+function previewUrl(file) {
+  if (file.webViewLink) return file.webViewLink
+  return `https://drive.google.com/file/d/${file.id}/view`
+}
+function openPreview(file) {
+  const url = previewUrl(file)
+  const kind = kindOf(file)
+  // Google's embedded viewer renders Office/PDF; images load directly.
+  const src = kind === 'image' ? url : `https://drive.google.com/file/d/${file.id}/preview`
+  preview.value = { name: file.name || 'File', url, kind, src }
+}
+const closePreview = () => { preview.value = null }
+
 // ---- review controls ----
 const close = () => { state.openId = null }
 const saving = ref(false)
@@ -149,9 +171,9 @@ function onKeydown(e) {
             <a v-if="isUrl(r.answers[k])" class="qa-val link" :href="r.answers[k]" target="_blank" rel="noopener">{{ r.answers[k] }}</a>
             <span v-else class="qa-val" :class="{ empty: isEmptyVal(r.answers[k]) && !fileQids.has(k) }">{{ displayVal(r.answers[k]) }}</span>
             <div v-if="resolvedFiles[k] && resolvedFiles[k].length" class="files">
-              <a v-for="file in resolvedFiles[k]" :key="file.id" class="file" :href="file.webViewLink || `https://drive.google.com/file/d/${file.id}/view`" target="_blank" rel="noopener">
+              <button v-for="file in resolvedFiles[k]" :key="file.id" type="button" class="file" @click="openPreview(file)">
                 <AppIcon name="file" :size="14" /> {{ file.name || 'File' }}
-              </a>
+              </button>
             </div>
             <div v-else-if="loadingFiles && fileQids.has(k)" class="files"><span class="qa-val empty">Loading files…</span></div>
             <span v-else-if="fileQids.has(k)" class="qa-val empty">No accessible file</span>
@@ -181,6 +203,23 @@ function onKeydown(e) {
         <button type="submit" class="btn pri" :disabled="saving">{{ saving ? 'Saving…' : 'Save review' }}</button>
       </footer>
     </form>
+  </div>
+
+  <!-- in-platform file preview -->
+  <div v-if="preview" class="preview-wrap">
+    <div class="shade" @click="closePreview"></div>
+    <div class="preview" role="dialog" aria-modal="true" :aria-label="preview.name">
+      <header class="preview-head">
+        <b>{{ preview.name }}</b>
+        <span class="sp"></span>
+        <a class="btn" :href="preview.url" target="_blank" rel="noopener">Open in Drive</a>
+        <button class="x" aria-label="Close preview" @click="closePreview"><AppIcon name="close" :size="20" /></button>
+      </header>
+      <div class="preview-body">
+        <img v-if="preview.kind === 'image'" :src="preview.src" :alt="preview.name" class="preview-img" />
+        <iframe v-else :src="preview.src" class="preview-frame" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
   </div>
 </template>
 

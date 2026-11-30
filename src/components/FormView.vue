@@ -38,9 +38,9 @@ function applyScore() {
       <span class="sep">/</span>
       <span class="cur">{{ form.name }}</span>
     </nav>
-    <div style="margin-top:14px">
+    <div class="hd-card">
       <h1>{{ form.name }}</h1>
-      <span class="mu">{{ form.responses.length }} responses · {{ form.type }}</span>
+      <span class="sub mu">{{ form.responses.length }} responses · {{ form.type }}</span>
       <div class="chips">
         <span class="chip-stat">{{ toReview }} to review</span>
         <span class="chip-stat">{{ gradedPct }}% graded</span>

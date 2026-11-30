@@ -112,12 +112,16 @@ function clearFilters() { search.value = ''; statusFilter.value = 'All' }
 </template>
 
 <style scoped>
-.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 16px}
 .search{position:relative;flex:1;min-width:200px}
-.search input{width:100%;padding:9px 34px 9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf)}
+.search input{width:100%;padding:10px 34px 10px 13px;border:1px solid var(--bd);border-radius:12px;background:var(--sf)}
 .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mu);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
-.filters select{padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--sf)}
+.filters select{padding:10px 13px;border:1px solid var(--bd);border-radius:12px;background:var(--sf)}
 .count{color:var(--mu);font-size:13px;white-space:nowrap}
+.stats{margin-bottom:16px}
+.st{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.st .n{color:var(--ac)}
 .st b{display:inline-flex;align-items:center;gap:6px}
 .st b .ico{color:var(--ac)}
+.br i{background:var(--ac)}
 </style>
