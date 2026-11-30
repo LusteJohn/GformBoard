@@ -10,10 +10,11 @@ const list = computed(() => Object.entries(state.forms)
     f.name.toLowerCase().includes(state.search.toLowerCase()))
   .sort((a, b) => (b[1].modifiedAt || 0) - (a[1].modifiedAt || 0)))
 const pending = f => f.responses.filter(r => r.status === 'To review').length
+const reviewedCount = f => f.responses.filter(r => r.status !== 'To review').length
 const reviewedPct = f => {
   const t = f.responses.length
   if (!t) return 0
-  return Math.round(f.responses.filter(r => r.status !== 'To review').length / t * 100)
+  return Math.round(reviewedCount(f) / t * 100)
 }
 const hasAny = computed(() => Object.keys(state.forms).length > 0)
 const totalCount = computed(() => Object.keys(state.forms).length)
@@ -71,7 +72,11 @@ function bannerIcon(f) {
         </span>
         <span class="fc-body">
           <span class="fc-head"><b>{{ f.name }}</b></span>
-          <div class="prog" :title="`${reviewedPct(f)}% reviewed`"><i :style="{ width: reviewedPct(f) + '%' }"></i></div>
+          <span class="prog-label">
+            <span>Responses reviewed</span>
+            <b>{{ reviewedCount(f) }}/{{ f.responses.length }}</b>
+          </span>
+          <div class="prog" :title="`${reviewedPct(f)}% of responses reviewed`"><i :style="{ width: reviewedPct(f) + '%' }"></i></div>
           <span class="meta">
             <span class="mu">{{ f.responses.length }} responses</span>
             <span v-if="pending(f)" class="tag s0">{{ pending(f) }} to review</span>
